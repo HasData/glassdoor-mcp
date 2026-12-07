@@ -3,7 +3,7 @@
   "name": "com.hasdata/glassdoor",
   "title": "HasData Glassdoor",
   "description": "Glassdoor job listings, postings with salary estimates and employee reviews with ratings, as JSON.",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "websiteUrl": "https://hasdata.com/apis/glassdoor-api",
   "repository": {
     "url": "https://github.com/HasData/glassdoor-mcp",
@@ -27,7 +27,7 @@
     {
       "registryType": "npm",
       "identifier": "@hasdata/glassdoor-mcp",
-      "version": "1.0.3",
+      "version": "1.0.5",
       "transport": {
         "type": "stdio"
       },
@@ -43,7 +43,7 @@
     {
       "registryType": "pypi",
       "identifier": "hasdata-glassdoor-mcp",
-      "version": "1.0.3",
+      "version": "1.0.5",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
