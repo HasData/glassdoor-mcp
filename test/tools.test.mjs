@@ -1,14 +1,15 @@
 // Tool contract test.
 //
-// The README promises two tools with specific names and required parameters. The upstream list
+// The README promises three tools with specific names and required parameters. The upstream list
 // can change without a single commit here, and the README would start lying silently. These
 // checks catch that before a user does.
 //
-// One live call serves two checks. Listing tools accepts any non-empty key, so a contract check
+// One live call serves three checks. Listing tools accepts any non-empty key, so a contract check
 // that only lists tools stays green with a revoked or mistyped key. The same response also
 // carries salary.source, which the README leans on to keep employer figures apart from
-// Glassdoor's estimates, so both are asserted against one call rather than two. That call costs
-// 10 credits, which is the price of a canary that can fail for the right reason.
+// Glassdoor's estimates, and employer.id, the number the reviews tool takes. All three are
+// asserted against one call rather than three. That call costs 10 credits, which is the price of
+// a canary that can fail for the right reason.
 //
 // Run: HASDATA_API_KEY=your_key_here npm test
 
@@ -23,6 +24,7 @@ const TIMEOUT_MS = 30_000;
 const EXPECTED = {
     hasdata_glassdoor_listing_getJobListings: ['keyword', 'location'],
     hasdata_glassdoor_job_getJobDetails: ['url'],
+    hasdata_glassdoor_reviews_getGlassdoorReviews: ['employerId'],
 };
 
 // A streamable HTTP body arrives either as plain JSON or as server-sent events. One SSE event
@@ -191,6 +193,31 @@ test('a live posting still reports where its salary figure came from', live, asy
             ['EMPLOYER_PROVIDED', 'ESTIMATED'].includes(source),
             `salary.source returned an undocumented value: ${source}`
         );
+    }
+});
+
+// The README sends readers from a posting to its employer's reviews through employer.id, and
+// documents the review orders by name. The first half rides on the listing call already paid
+// for above, the second reads the schema, so neither adds a credit.
+test('a live posting still carries the employer id the reviews tool takes', live, async () => {
+    const { body } = await liveSearch();
+    const text = body.result?.content?.[0]?.text ?? '';
+    const jobs = JSON.parse(text).json?.jobs ?? [];
+    assert.ok(
+        jobs.some((j) => Number.isInteger(j.employer?.id)),
+        'no posting carried employer.id, so the README chain from a listing to reviews is broken'
+    );
+
+    const tools = await listTools();
+    const reviews = tools.find((t) => t.name === 'hasdata_glassdoor_reviews_getGlassdoorReviews');
+    assert.ok(reviews, 'the reviews tool is missing from the list');
+    const props = reviews.inputSchema?.properties ?? {};
+    for (const param of ['page', 'num']) {
+        assert.ok(props[param], `the reviews tool no longer accepts ${param}`);
+    }
+    const offered = props.sortBy?.enum ?? [];
+    for (const value of ['mostRelevant', 'newest', 'oldest', 'highestRating', 'lowestRating']) {
+        assert.ok(offered.includes(value), `sortBy no longer accepts ${value}, offers: ${offered.join(', ') || 'no enum'}`);
     }
 });
 

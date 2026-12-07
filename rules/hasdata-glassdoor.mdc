@@ -1,11 +1,11 @@
 ---
-description: How to pull Glassdoor job listings, salaries and employer ratings through the HasData MCP server
+description: How to pull Glassdoor job listings, salaries, employer ratings and employee reviews through the HasData MCP server
 alwaysApply: false
 ---
 
 # Glassdoor through HasData
 
-Two tools. `hasdata_glassdoor_listing_getJobListings` takes `keyword` and `location` and returns thirty postings a page. `hasdata_glassdoor_job_getJobDetails` takes the posting `url` and returns that one posting in full.
+Three tools. `hasdata_glassdoor_listing_getJobListings` takes `keyword` and `location` and returns thirty postings a page. `hasdata_glassdoor_job_getJobDetails` takes the posting `url` and returns that one posting in full. `hasdata_glassdoor_reviews_getGlassdoorReviews` takes `employerId` and returns that company's employee reviews.
 
 The listing already carries the salary, the employer rating, the skills and the age of the posting, so most comp and hiring questions are answerable without opening anything.
 
@@ -23,9 +23,19 @@ The listing `description` is a snippet and it ends mid-sentence. Full text, stat
 
 `pagination.otherPages` maps a page number to an opaque token, and that token is what `nextPageToken` takes. Keep the other parameters unchanged while paging.
 
-`domain` selects one of the regional Glassdoor sites, and the US site is the default rather than a value you can pass.
+`domain` selects one of the regional Glassdoor sites, and the US site is the default rather than a value you can pass. The reviews tool has no `domain` and filters by `language` instead.
 
 Salary figures and employer ratings are Glassdoor's own numbers. Attribute them instead of presenting them as the market.
+
+## Reviews by employer id
+
+`employerId` is the number after `E` in a Glassdoor company URL, and every posting the listing returns carries it as `employer.id`, so a listing page leads to reviews without a lookup.
+
+A call returns ten reviews unless `num` asks for more, up to 100, and the price is the same either way. Pages go by number through `page`, and `pagination.nextPage` names the next one while there is one. Narrow with `q`, `jobTitle`, `rating` or `currentEmployees` before reading a long page, and order with `sortBy`.
+
+`employer.ratings` holds the overall score, six category scores and three shares between 0 and 1 (`ceoApproval`, `recommendToFriend`, `businessOutlook`), which settles a rating comparison without any review text. `searchInformation.totalResults` counts the reviews matching the filters and leaves out contract, intern and freelance ones unless `employmentStatus__` asks for them, so it usually reads lower than `employer.reviewsCount`.
+
+An id that matches no company still answers `ok`, with an empty `reviews` array and no `employer.name`. On a review, `jobTitle`, `location`, `employmentStatus`, `adviceToManagement`, `recommendToFriend`, `ceoApproval` and `businessOutlook` can be absent, and an absent `recommendToFriend` is no answer rather than a no.
 
 ## Prompts and resources
 

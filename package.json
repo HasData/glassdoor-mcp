@@ -2,7 +2,7 @@
   "name": "@hasdata/glassdoor-mcp",
   "mcpName": "com.hasdata/glassdoor",
   "version": "1.0.0",
-  "description": "MCP server for Glassdoor through HasData's hosted API: search job listings by keyword and location, and read one posting in full with the company rating and salary estimate. No Glassdoor partner account. 1,000 free credits every month.",
+  "description": "MCP server for Glassdoor through HasData's hosted API: search job listings by keyword and location, read one posting in full with the company rating and salary estimate, and pull a company's employee reviews with category ratings. No Glassdoor partner account. 1,000 free credits every month.",
   "type": "module",
   "bin": {
     "hasdata-glassdoor-mcp": "index.mjs"
@@ -34,6 +34,8 @@
     "jobs",
     "job-search",
     "recruiting",
+    "reviews",
+    "company-reviews",
     "model-context-protocol",
     "hasdata",
     "scraper"
